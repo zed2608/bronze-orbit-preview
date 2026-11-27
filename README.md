@@ -1,3 +1,3 @@
-# Bronze Orbit V2 staging
+# Bronze Orbit V2 — Fluid Edition
 
-Unapproved design review copy. Original portfolio remains separate. Source revision: 08bbc1dc171e1ed2682758c233f3beb38fbefb31. All original public media and résumé are referenced by their existing absolute URLs. This is a public staging site with noindex metadata, not access-controlled. First pass: curved right-rail rocket, subtle audio, shorter transitions, standard cursor, no cartoon companions. Existing scroll-to-next-scene flow retained; uninterrupted single-document scrolling is not implemented yet. Browser QA pending.
+Separate staging copy; production untouched. V2.0.2 implements the screenshot-inspired editorial layout, sticky left profile, native continuous overview scrolling, dedicated original project pages, fixed right navigation, curved rocket flights and original menu/theme/audio controls. Public media and résumé remain referenced from production. Syntax and source-link checks passed. Full browser QA pending. Staging is publicly accessible but noindex.
