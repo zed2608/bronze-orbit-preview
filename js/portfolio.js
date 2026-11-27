@@ -89,7 +89,7 @@ function v26Init(){
  const warp=document.createElement('div');warp.id='rocket-warp';warp.setAttribute('aria-hidden','true');warp.innerHTML='<i style="--ring-size:24vmax"></i><i style="--ring-size:48vmax"></i><i style="--ring-size:76vmax"></i>';document.body.append(warp);rocketWarp=warp;
 }
 function cometAnchor(){return currentCase?.querySelector('.v26-anchor')||(currentScene==='welcome'?document.querySelector('.comet-home'):currentScene==='contact'?document.querySelector('#closing-head .v26-anchor'):document.getElementById(currentScene)?.querySelector('.v26-anchor'))}
-function v26Point(){const a=document.querySelector('.rail a.active')||document.querySelector('.rail a');const r=a?.getBoundingClientRect(),rail=document.querySelector('.rail')?.getBoundingClientRect();if(!r?.width||!r.height||!rail)return null;const mobile=rail.width>rail.height;return {x:mobile?r.left+r.width/2:Math.min(innerWidth-12,rail.right+14),y:mobile?Math.max(16,rail.top-14):r.top+r.height/2,mobile,visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}}
+function v26Point(){const a=document.querySelector('.rail a.active')||document.querySelector('.rail a');const r=a?.getBoundingClientRect(),rail=document.querySelector('.rail')?.getBoundingClientRect();if(!r?.width||!r.height||!rail)return null;const mobile=rail.width>rail.height;return {x:mobile?r.left+r.width/2:Math.min(innerWidth-11,rail.right+(innerWidth<=900?11:14)),y:mobile?Math.max(16,rail.top-14):r.top+r.height/2,mobile,visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}}
 function cometClamp(p){return {x:Math.max(17,Math.min(innerWidth-17,p.x)),y:Math.max(17,Math.min(innerHeight-17,p.y))}}
 function cometPaint(p,angle=0,scale=1){rocketScale=scale;v26MarkPoint={x:p.x,y:p.y};cometAngle=angle;v26Mark.style.transform=`translate3d(${p.x}px,${p.y}px,0) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`;v26Mark.style.visibility='visible'}
 function cometClearTrail(){cometHistory=[];if(cometTrail){cometTrail.style.opacity='0';cometTrail.querySelectorAll('path').forEach(p=>p.removeAttribute('d'))}}
@@ -130,7 +130,7 @@ function cometArrival(){
  cancelAnimationFrame(cometFrame);
  const from=v26MarkPoint||to,initialAngle=cometAngle,dx=to.x-from.x,dy=to.y-from.y,dist=Math.hypot(dx,dy);
  if(dist<3){cometStop();v26Place();return}
- const bend=Math.min(32,16+dist*.045),mobile=to.mobile,clampX=x=>Math.max(12,Math.min(innerWidth-12,x)),clampY=y=>Math.max(15,Math.min(innerHeight-15,y));
+ const bend=Math.min(innerWidth<=900?12:32,(innerWidth<=900?8:16)+dist*.045),mobile=to.mobile,clampX=x=>Math.max(12,Math.min(innerWidth-12,x)),clampY=y=>Math.max(15,Math.min(innerHeight-15,y));
  const c1={x:clampX(from.x+dx*.24+(mobile?0:bend)),y:clampY(from.y+dy*.24-(mobile?bend:0))},c2={x:clampX(to.x-dx*.24+(mobile?0:bend)),y:clampY(to.y-dy*.24-(mobile?bend:0))};
  const begun=performance.now(),duration=690+Math.min(380,dist*.7);cometFlight={phase:'rail'};setRocketDocked();v26Mark.classList.remove('rail-dock-glow');v26Mark.classList.add('comet-flying');v26Mark.style.setProperty('--thrust','.64');syncRocketEngine();
  function tick(now){if(!cometFlight||!motionOK()){cometStop();v26Place();return}const t=Math.min(1,Math.max(0,(now-begun)/duration)),u=rocketEase(t),p=rocketBezier(from,c1,c2,to,u),near=rocketBezier(from,c1,c2,to,Math.min(1,u+.004)),far=rocketBezier(from,c1,c2,to,Math.max(0,u-.004)),heading=Math.atan2(near.y-far.y,near.x-far.x)*180/Math.PI+45;
@@ -158,7 +158,10 @@ function v27DetailMotion(stage,next,dir){const ease='cubic-bezier(.22,.7,.18,1)'
 
 // Fluid Edition: native scrolling across the original overview, with dedicated original case-study pages.
 let fluidFrame=0,fluidLock=false,fluidTimer=0,fluidNavAnimation=null,fluidSectionAnimation=null;
-function fluidProfileFit(){const card=document.getElementById('fluid-profile');if(card)card.classList.toggle('fluid-profile-fits',innerWidth>720&&card.getBoundingClientRect().height<=innerHeight-102)}
+const fluidCompact=matchMedia('(max-width: 900px)');
+function fluidProfileFit(){const card=document.getElementById('fluid-profile');if(card)card.classList.toggle('fluid-profile-fits',!fluidCompact.matches&&card.getBoundingClientRect().height<=innerHeight-102)}
+function fluidProfileMode(){const fold=document.getElementById('profile-credential-fold');if(fold)fold.open=!fluidCompact.matches;fluidProfileFit();v26Place()}
+fluidCompact.addEventListener('change',fluidProfileMode);
 function fluidSet(next,animate){
  const changed=currentScene!==next||!sceneBooted;currentScene=next;
  active(next==='case'?'project-index':next);updatePageTitle(next,currentCase);
@@ -636,7 +639,7 @@ pause.addEventListener('click',()=>{if(!motionOK())clearHandoff()});reduce.addEv
 
 const v27Profile=document.querySelector('.profile');v27Profile.addEventListener('pointermove',e=>{if(!motionOK())return;const r=v27Profile.getBoundingClientRect();v27Profile.style.setProperty('--mx',`${(e.clientX-r.left)/r.width*100}%`);v27Profile.style.setProperty('--my',`${(e.clientY-r.top)/r.height*100}%`)});
 // Profile labels are now present in the original link markup.
-route();fluidProfileFit();
+route();fluidProfileMode();
 // A mobile tab may be initialized while hidden. Play the first eligible home visit once it becomes visible.
 let firstArrivalChecked=false;
 function maybeFirstArrival(){
