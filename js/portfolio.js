@@ -89,14 +89,14 @@ function v26Init(){
  const warp=document.createElement('div');warp.id='rocket-warp';warp.setAttribute('aria-hidden','true');warp.innerHTML='<i style="--ring-size:24vmax"></i><i style="--ring-size:48vmax"></i><i style="--ring-size:76vmax"></i>';document.body.append(warp);rocketWarp=warp;
 }
 function cometAnchor(){return currentCase?.querySelector('.v26-anchor')||(currentScene==='welcome'?document.querySelector('.comet-home'):currentScene==='contact'?document.querySelector('#closing-head .v26-anchor'):document.getElementById(currentScene)?.querySelector('.v26-anchor'))}
-function v26Point(){const a=document.querySelector('.rail a.active')||document.querySelector('.rail a');const r=a?.getBoundingClientRect(),rail=document.querySelector('.rail')?.getBoundingClientRect();if(!r?.width||!r.height||!rail)return null;const mobile=rail.width>rail.height;return {x:mobile?r.left+r.width/2:Math.max(16,rail.left-13),y:mobile?Math.max(16,rail.top-14):r.top+r.height/2,mobile,visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}}
+function v26Point(){const a=document.querySelector('.rail a.active')||document.querySelector('.rail a');const r=a?.getBoundingClientRect(),rail=document.querySelector('.rail')?.getBoundingClientRect();if(!r?.width||!r.height||!rail)return null;const mobile=rail.width>rail.height;return {x:mobile?r.left+r.width/2:Math.min(innerWidth-12,rail.right+14),y:mobile?Math.max(16,rail.top-14):r.top+r.height/2,mobile,visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}}
 function cometClamp(p){return {x:Math.max(17,Math.min(innerWidth-17,p.x)),y:Math.max(17,Math.min(innerHeight-17,p.y))}}
 function cometPaint(p,angle=0,scale=1){rocketScale=scale;v26MarkPoint={x:p.x,y:p.y};cometAngle=angle;v26Mark.style.transform=`translate3d(${p.x}px,${p.y}px,0) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`;v26Mark.style.visibility='visible'}
 function cometClearTrail(){cometHistory=[];if(cometTrail){cometTrail.style.opacity='0';cometTrail.querySelectorAll('path').forEach(p=>p.removeAttribute('d'))}}
 function cometStop(){rocketClearWarp();cancelAnimationFrame(cometFrame);cometFrame=0;cometFlight=null;v26Mark?.classList.remove('comet-flying');v26Mark?.style.setProperty('--thrust','0');stopRocketEngine();cometClearTrail()}
 function setRocketDocked(dock=''){v26Mark.dataset.docked=dock;v26Mark.disabled=true;v26Mark.tabIndex=-1;if(!dock)v26Mark.classList.remove('dock-pulse')}
 function v26Place(){if(!v26Mark||cometFlight||root.classList.contains("arriving"))return;const p=v26Point();if(p?.visible){cometPaint(p);setRocketDocked(currentCase?.id||currentScene)}else{setRocketDocked();v26Mark.style.visibility='hidden'}}
-function cometTrack(p,now){cometHistory.push({...p,t:now});cometHistory=cometHistory.filter(x=>now-x.t<340).slice(-13);const a=cometHistory;cometTrail.style.opacity='1';[...cometTrail.children].forEach((path,i)=>{const b=a[i],c=a[i+1];if(!b||!c){path.removeAttribute('d');return}const strength=Math.max(0,1-(now-c.t)/340);path.setAttribute('d',`M${b.x} ${b.y}L${c.x} ${c.y}`);path.setAttribute('stroke-width',(.6+strength*1.4).toFixed(2));path.setAttribute('opacity',(strength*.32).toFixed(3))})}
+function cometTrack(p,now){cometHistory.push({...p,t:now});cometHistory=cometHistory.filter(x=>now-x.t<340).slice(-13);const a=cometHistory;cometTrail.style.opacity='1';[...cometTrail.children].forEach((path,i)=>{const b=a[i],c=a[i+1];if(!b||!c){path.removeAttribute('d');return}const strength=Math.max(0,1-(now-c.t)/340);path.setAttribute('d',`M${b.x} ${b.y}L${c.x} ${c.y}`);path.setAttribute('stroke-width',(.6+strength*1.4).toFixed(2));path.setAttribute('opacity',(strength*.66).toFixed(3))})}
 
 const rocketLanes={welcome:[.22,.28],work:[.86,.68],'project-index':[.79,.21],journey:[.19,.74],credentials:[.82,.28],about:[.23,.64],contact:[.75,.75],case:[.81,.42]};
 function rocketXY(x,y){return {x:innerWidth*x,y:innerHeight*y}}
@@ -130,12 +130,12 @@ function cometArrival(){
  cancelAnimationFrame(cometFrame);
  const from=v26MarkPoint||to,initialAngle=cometAngle,dx=to.x-from.x,dy=to.y-from.y,dist=Math.hypot(dx,dy);
  if(dist<3){cometStop();v26Place();return}
- const bend=Math.min(30,15+dist*.045),mobile=to.mobile,clampX=x=>Math.max(15,Math.min(innerWidth-15,x)),clampY=y=>Math.max(15,Math.min(innerHeight-15,y));
- const c1={x:clampX(from.x+dx*.24-(mobile?0:bend)),y:clampY(from.y+dy*.24-(mobile?bend:0))},c2={x:clampX(to.x-dx*.24-(mobile?0:bend)),y:clampY(to.y-dy*.24-(mobile?bend:0))};
- const begun=performance.now(),duration=690+Math.min(380,dist*.7);cometFlight={phase:'rail'};setRocketDocked();v26Mark.classList.add('comet-flying');v26Mark.style.setProperty('--thrust','.42');syncRocketEngine();
+ const bend=Math.min(32,16+dist*.045),mobile=to.mobile,clampX=x=>Math.max(12,Math.min(innerWidth-12,x)),clampY=y=>Math.max(15,Math.min(innerHeight-15,y));
+ const c1={x:clampX(from.x+dx*.24+(mobile?0:bend)),y:clampY(from.y+dy*.24-(mobile?bend:0))},c2={x:clampX(to.x-dx*.24+(mobile?0:bend)),y:clampY(to.y-dy*.24-(mobile?bend:0))};
+ const begun=performance.now(),duration=690+Math.min(380,dist*.7);cometFlight={phase:'rail'};setRocketDocked();v26Mark.classList.remove('rail-dock-glow');v26Mark.classList.add('comet-flying');v26Mark.style.setProperty('--thrust','.64');syncRocketEngine();
  function tick(now){if(!cometFlight||!motionOK()){cometStop();v26Place();return}const t=Math.min(1,Math.max(0,(now-begun)/duration)),u=rocketEase(t),p=rocketBezier(from,c1,c2,to,u),near=rocketBezier(from,c1,c2,to,Math.min(1,u+.004)),far=rocketBezier(from,c1,c2,to,Math.max(0,u-.004)),heading=Math.atan2(near.y-far.y,near.x-far.x)*180/Math.PI+45;
- const blend=rocketEase(Math.min(1,t/.18))*(1-rocketEase(Math.max(0,(t-.72)/.28)));const desired=initialAngle*(1-rocketEase(Math.min(1,t/.18)))+rocketAngle(heading,0)*blend;cometPaint(p,desired,1);cometTrack(p,now);cometTrail.style.opacity=String(.52*(1-rocketEase(Math.max(0,(t-.72)/.28))));v26Mark.style.setProperty('--thrust',String(.42*blend));
- if(t<1){cometFrame=requestAnimationFrame(tick)}else{cometStop();v26Place()}
+ const blend=rocketEase(Math.min(1,t/.18))*(1-rocketEase(Math.max(0,(t-.72)/.28)));const desired=initialAngle*(1-rocketEase(Math.min(1,t/.18)))+rocketAngle(heading,0)*blend;cometPaint(p,desired,1);cometTrack(p,now);cometTrail.style.opacity=String(.82*(1-rocketEase(Math.max(0,(t-.72)/.28))));v26Mark.style.setProperty('--thrust',String(.64*blend));
+ if(t<1){cometFrame=requestAnimationFrame(tick)}else{cometStop();v26Place();v26Mark.classList.remove('rail-dock-glow');void v26Mark.offsetWidth;v26Mark.classList.add('rail-dock-glow');setTimeout(()=>v26Mark?.classList.remove('rail-dock-glow'),650)}
  }cometFrame=requestAnimationFrame(tick);
 }
 
