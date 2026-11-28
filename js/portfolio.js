@@ -89,7 +89,7 @@ function v26Init(){
  const warp=document.createElement('div');warp.id='rocket-warp';warp.setAttribute('aria-hidden','true');warp.innerHTML='<i style="--ring-size:24vmax"></i><i style="--ring-size:48vmax"></i><i style="--ring-size:76vmax"></i>';document.body.append(warp);rocketWarp=warp;
 }
 function cometAnchor(){return currentCase?.querySelector('.v26-anchor')||(currentScene==='welcome'?document.querySelector('.comet-home'):currentScene==='contact'?document.querySelector('#closing-head .v26-anchor'):document.getElementById(currentScene)?.querySelector('.v26-anchor'))}
-function v26Point(){const a=document.querySelector('.rail a.active')||document.querySelector('.rail a');const r=a?.getBoundingClientRect(),rail=document.querySelector('.rail')?.getBoundingClientRect();if(!r?.width||!r.height||!rail)return null;const mobile=rail.width>rail.height;return {x:mobile?r.left+r.width/2:Math.min(innerWidth-11,rail.right+(innerWidth<=900?11:14)),y:mobile?Math.max(16,rail.top-14):r.top+r.height/2,mobile,visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}}
+function v26Point(){if(root.classList.contains('fluid-profile-front'))return null;const a=document.querySelector('.rail a.active')||document.querySelector('.rail a');const r=a?.getBoundingClientRect(),rail=document.querySelector('.rail')?.getBoundingClientRect();if(!r?.width||!r.height||!rail)return null;const mobile=rail.width>rail.height;return {x:mobile?r.left+r.width/2:Math.min(innerWidth-11,rail.right+(innerWidth<=900?11:14)),y:mobile?Math.max(16,rail.top-14):r.top+r.height/2,mobile,visible:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}}
 function cometClamp(p){return {x:Math.max(17,Math.min(innerWidth-17,p.x)),y:Math.max(17,Math.min(innerHeight-17,p.y))}}
 function cometPaint(p,angle=0,scale=1){rocketScale=scale;v26MarkPoint={x:p.x,y:p.y};cometAngle=angle;v26Mark.style.transform=`translate3d(${p.x}px,${p.y}px,0) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`;v26Mark.style.visibility='visible'}
 function cometClearTrail(){cometHistory=[];if(cometTrail){cometTrail.style.opacity='0';cometTrail.querySelectorAll('path').forEach(p=>p.removeAttribute('d'))}}
@@ -160,7 +160,7 @@ function v27DetailMotion(stage,next,dir){const ease='cubic-bezier(.22,.7,.18,1)'
 let fluidFrame=0,fluidLock=false,fluidTimer=0,fluidNavAnimation=null,fluidSectionAnimation=null;
 const fluidCompact=matchMedia('(max-width: 900px)');
 function fluidProfileFit(){const card=document.getElementById('fluid-profile');if(card)card.classList.toggle('fluid-profile-fits',!fluidCompact.matches&&card.getBoundingClientRect().height<=innerHeight-102)}
-function fluidProfileMode(){const fold=document.getElementById('profile-credential-fold');if(fold)fold.open=!fluidCompact.matches;fluidProfileFit();v26Place()}
+function fluidProfileMode(){const fold=document.getElementById('profile-credential-fold');if(fold)fold.open=!fluidCompact.matches;fluidProfileFit();fluidRailVisibility();v26Place()}
 fluidCompact.addEventListener('change',fluidProfileMode);
 function fluidSet(next,animate){
  const changed=currentScene!==next||!sceneBooted;currentScene=next;
@@ -178,7 +178,9 @@ function fluidSectionCue(next){
  fluidSectionAnimation?.cancel();
  fluidSectionAnimation=head.animate([{opacity:.76,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:440,easing:'cubic-bezier(.22,.75,.2,1)'});
 }
+function fluidRailVisibility(){const p=document.getElementById("fluid-profile"),rail=document.querySelector(".rail");if(!p||!rail)return;const r=p.getBoundingClientRect(),n=rail.getBoundingClientRect();const hide=fluidCompact.matches&&r.bottom>n.top-10&&r.top<n.bottom+10;root.classList.toggle("fluid-profile-front",hide);rail.inert=hide;if(hide){v26Mark?.style.setProperty("visibility","hidden")}else if(!cometFlight)v26Place()}
 function fluidSpy(){
+ fluidRailVisibility();
  fluidFrame=0;if(currentCase||!sceneBooted||fluidLock||root.classList.contains('arriving')||siteMenu.open)return;
  const threshold=Math.min(innerHeight*.35,245);let next='welcome';
  for(const id of sceneIds){if(document.getElementById(id).getBoundingClientRect().top<=threshold)next=id}
@@ -640,6 +642,10 @@ pause.addEventListener('click',()=>{if(!motionOK())clearHandoff()});reduce.addEv
 const v27Profile=document.querySelector('.profile');v27Profile.addEventListener('pointermove',e=>{if(!motionOK())return;const r=v27Profile.getBoundingClientRect();v27Profile.style.setProperty('--mx',`${(e.clientX-r.left)/r.width*100}%`);v27Profile.style.setProperty('--my',`${(e.clientY-r.top)/r.height*100}%`)});
 // Profile labels are now present in the original link markup.
 route();fluidProfileMode();
+// Load the approved photograph when the user adds the prepared WebP asset. Keep the existing photograph as a graceful fallback.
+const portrait=document.querySelector('.formal-portrait[data-approved-portrait]');if(portrait){const approved=new Image();approved.onload=()=>{portrait.src=approved.src;root.dataset.approvedPortrait='loaded'};approved.onerror=()=>{root.dataset.approvedPortrait='awaiting-upload'};approved.src=portrait.dataset.approvedPortrait;}
+// Journey chapter reveals work with continuous scrolling, not the retired pinned-scene layout.
+const journeyReveal=new IntersectionObserver(entries=>{for(const e of entries){const panel=e.target;if(!e.isIntersecting){if(e.boundingClientRect.bottom<0||e.boundingClientRect.top>innerHeight)panel.dataset.fluidRevealed='no';continue}if(!motionOK()||panel.dataset.fluidRevealed==='yes'||panel.closest('[hidden]'))continue;panel.dataset.fluidRevealed='yes';panel.animate([{opacity:.6,translate:'0 14px',scale:'.985'},{opacity:1,translate:'0 0',scale:'1'}],{duration:620,easing:'cubic-bezier(.22,.75,.2,1)'});const art=panel.querySelector('.scene-art');if(art)art.animate([{opacity:.55,rotate:'-9deg',scale:'.88'},{opacity:1,rotate:'0deg',scale:'1'}],{duration:720,easing:'cubic-bezier(.22,.75,.2,1)'});}}, {threshold:.16});document.querySelectorAll('#journey .scene-panel').forEach(p=>journeyReveal.observe(p));
 // A mobile tab may be initialized while hidden. Play the first eligible home visit once it becomes visible.
 let firstArrivalChecked=false;
 function maybeFirstArrival(){

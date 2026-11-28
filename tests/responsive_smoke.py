@@ -13,8 +13,16 @@ def check(page, width, height):
     p = page.locator("#fluid-profile")
     m = page.locator("#main-content")
     r = page.locator(".rail")
-    assert p.is_visible() and m.is_visible() and r.is_visible()
-    pb, mb, rb = p.bounding_box(), m.bounding_box(), r.bounding_box()
+    assert p.is_visible() and m.is_visible()
+    pb, mb = p.bounding_box(), m.bounding_box()
+    if width <= 900:
+        assert abs(pb["x"] + pb["width"]/2 - width/2) <= 16, pb
+        assert page.locator("html").evaluate("(e)=>e.classList.contains('fluid-profile-front')")
+        assert page.locator("#fluid-profile .formal-portrait").evaluate("(e)=>Math.abs(e.clientWidth-e.clientHeight)<=2")
+        page.locator("#fluid-profile").evaluate("(el)=>window.scrollTo(0,el.offsetTop+el.offsetHeight+100)")
+        page.wait_for_timeout(350)
+    rb = r.bounding_box()
+    assert r.is_visible() and rb
     assert pb["x"] >= -1 and pb["x"]+pb["width"] <= width+1, pb
     assert mb["x"] >= -1 and mb["x"]+mb["width"] <= rb["x"]+2, (mb, rb)
     assert rb["x"]+rb["width"] <= width, rb
@@ -26,9 +34,15 @@ def check(page, width, height):
         page.locator("#profile-credential-fold summary").click()
         assert page.locator("#profile-credential-fold").evaluate("(e)=>e.open")
         page.locator("#profile-credential-fold summary").click()
+    page.locator('#project-index').scroll_into_view_if_needed()
+    page.wait_for_timeout(250)
     page.locator('.rail a[href="#project-index"]').click()
     page.wait_for_timeout(1200)
     assert page.locator("#project-index").is_visible()
+    assert page.locator("#project-index .project .project-copy").first.evaluate("(e)=>getComputedStyle(e).backgroundColor") == "rgba(0, 0, 0, 0)"
+    assert page.locator("#project-index .project .media").first.evaluate("(e)=>getComputedStyle(e).boxShadow") == "none"
+    assert page.locator("#journey .scene-header span").first.evaluate("(e)=>getComputedStyle(e).opacity") == "1"
+    assert page.locator("#journey .scene-header span").first.evaluate("(e)=>getComputedStyle(e).color") == page.locator("html").evaluate("(e)=>{const x=document.createElement('span');x.style.color=getComputedStyle(e).getPropertyValue('--accent');document.body.append(x);const c=getComputedStyle(x).color;x.remove();return c}")
     assert page.locator('.rail a[href="#project-index"]').get_attribute("aria-current") == "location"
     if width <= 599:
         assert page.locator("#project-index .project-index-grid").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 1
